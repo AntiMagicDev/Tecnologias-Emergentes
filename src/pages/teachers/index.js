@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 // material-ui
 import { Stack, Box, Button, Grid, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 // project import
@@ -9,20 +10,24 @@ import { Link } from 'react-router-dom';
 
 import TeacherActions from './components/TeacherActions';
 
-const createData = (document, name, lastName, address, age) => {
-  return { document, name, lastName, address, age };
-};
-
-const rows = [
-  createData(4567890123, 'Camila', 'Martínez López', 'Calle 10 # 20-30, Barrio San Antonio, Manizales', 34),
-  createData(5678901234, 'Andrés', 'Cortés Villamil', 'Carrera 7 # 45-12, Barrio Santa Bárbara, Bogotá', 29),
-  createData(6789012345, 'Isabela', 'Moreno Díaz', 'Avenida 80 # 33-44, Unidad Residencial Altavista, Medellín', 41),
-  createData(7890123450, 'Felipe', 'Reyes Torres', 'Carrera 15 # 25-60, Barrio Las Palmas, Pereira', 25),
-  createData(8901234561, 'Mariana', 'Suárez Castaño', 'Calle 45 # 8-19, Conjunto Residencial La Esperanza, Cali', 38),
-  createData(9012345672, 'Julián', 'Herrera Ríos', 'Carrera 9 # 12-34, Barrio Centro Histórico, Cartagena', 31)
-];
-
 const Teachers = () => {
+  const [rows, setRows] = useState([]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('http://localhost:9000/api/teachers');
+        if (response.ok) {
+          const data = await response.json();
+          setRows(data);
+        } else {
+          throw new Error('Error getting the data');
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchData();
+  }, []);
   return (
     <Stack spacing={3}>
       <Grid container direction="row-reverse">
@@ -36,6 +41,7 @@ const Teachers = () => {
             <Table sx={{ minWidth: 650 }} aria-label="simple table">
               <TableHead>
                 <TableRow>
+                  <TableCell>Code</TableCell>
                   <TableCell>Document</TableCell>
                   <TableCell align="right">Name</TableCell>
                   <TableCell align="right">Last name</TableCell>
@@ -46,16 +52,17 @@ const Teachers = () => {
               </TableHead>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={row.document} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+                  <TableRow key={row._id} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
                     <TableCell component="th" scope="row">
-                      {row.document}
+                      {row.code}
                     </TableCell>
+                    <TableCell>{row.numberDocument}</TableCell>
                     <TableCell align="right">{row.name}</TableCell>
                     <TableCell align="right">{row.lastName}</TableCell>
                     <TableCell align="right">{row.address}</TableCell>
                     <TableCell align="right">{row.age}</TableCell>
                     <TableCell align="right">
-                      <TeacherActions teacherId={row.document} />
+                      <TeacherActions teacherId={row._id} />
                     </TableCell>
                   </TableRow>
                 ))}

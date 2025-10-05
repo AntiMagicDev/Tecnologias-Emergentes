@@ -18,6 +18,26 @@ const TeacherActions = ({ teacherId }) => {
     setAnchorEl(null);
   };
 
+  const deleteTeacher = async () => {
+    try {
+      const response = await fetch(`http://localhost:9000/api/teachers/${teacherId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await response.json();
+      console.log('Success:', result);
+
+      // Refrescar la tabla
+      window.location.reload();
+    } catch (error) {
+      console.error('Error:', error);
+    }
+    handleClose();
+  };
+
   return (
     <Fragment>
       <IconButton
@@ -45,11 +65,11 @@ const TeacherActions = ({ teacherId }) => {
           }
         }}
       >
-        <MenuItem onClick={handleClose} disableRipple component={Link} to={'/teachers/edit/:teacherId'}>
+        <MenuItem onClick={handleClose} disableRipple component={Link} to={`/teachers/edit/${teacherId}`}>
           <EditOutlined style={{ marginRight: 10 }} />
           Edit
         </MenuItem>
-        <MenuItem onClick={handleClose} disableRipple>
+        <MenuItem onClick={deleteTeacher} disableRipple>
           <DeleteOutlined style={{ marginRight: 10 }} />
           Delete
         </MenuItem>
@@ -59,7 +79,7 @@ const TeacherActions = ({ teacherId }) => {
 };
 
 TeacherActions.propTypes = {
-  teacherId: PropTypes.number
+  teacherId: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 };
 
 export default TeacherActions;
